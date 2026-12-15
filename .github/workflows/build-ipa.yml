@@ -7,7 +7,9 @@ on:
 
 jobs:
   build:
-    runs-on: macos-latest
+    # 2026-11 起 GitHub 的 arm64 macOS 池（macos-latest / macos-15 / macos-26）
+    # 严重排队并会在约 15 分钟后被取消；Intel 池（macos-26-intel）可立即接单。
+    runs-on: macos-26-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4

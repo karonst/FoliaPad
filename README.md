@@ -21,9 +21,9 @@ FoliaPad/
 │   ├── ServerConfig.swift         # 服务器地址持久化与规范化
 │   ├── Info.plist                 # 场景、后台音频、ATS、方向、深色
 │   └── Assets.xcassets/           # App 图标
-├── project.yml                    # XcodeGen 工程描述（生成 .xcodeproj）
+├── project.yml                    # 可选：XcodeGen 工程描述（想用 Xcode IDE 时再生成 .xcodeproj）
 ├── scripts/
-│   ├── build-unsigned-ipa.sh      # macOS 本地构建未签名 IPA
+│   ├── build-unsigned-ipa.sh      # macOS 本地构建未签名 IPA（仅需 Xcode 命令行工具）
 │   ├── make_icon.py               # 重新生成 1024 图标
 │   └── make_webclip.py            # 重新生成 Web Clip 描述文件
 ├── .github/workflows/build-ipa.yml# GitHub Actions 自动出 IPA
@@ -37,21 +37,22 @@ FoliaPad/
 1. 在 GitHub 新建一个仓库（公开或私有都行）。
 2. 把 `FoliaPad/` **里面的内容**推到仓库的 `main` 分支（`FoliaPad/` 本身作为仓库根目录）。
 3. 打开仓库的 **Actions → Build unsigned IPA → Run workflow**。
-4. 等任务变绿（首次会 `brew install xcodegen`，通常 3–6 分钟），在该次运行页面底部 **Artifacts** 下载 `FoliaPad-unsigned-ipa`。
+4. 等任务变绿（约 2–5 分钟，脚本只用 Xcode 自带的 `swiftc` / `actool` / `zip`，不装 Homebrew 依赖），在该次运行页面底部 **Artifacts** 下载 `FoliaPad-unsigned-ipa`。
 5. 解压得到 `FoliaPad-unsigned.ipa`。
+
+> 工作流固定使用 `runs-on: macos-26-intel`：2026 年 11 月起 GitHub 的 arm64 macOS 池（`macos-latest` / `macos-15` / `macos-26`）容量紧张，任务常排队约 15 分钟后被自动取消；Intel 池（`macos-26-intel` / `macos-15-intel`）可立即接单。`macos-14` 已于 2026-11-02 退役，不要使用。
 
 产物是**未签名 IPA**，交给下一步的签名工具处理。
 
 ### 方式 B：有 Mac 时本地构建
 
 ```bash
-brew install xcodegen
 cd FoliaPad
 bash scripts/build-unsigned-ipa.sh
 # 产物：build/FoliaPad-unsigned.ipa
 ```
 
-也可以直接 `xcodegen generate && open FoliaPad.xcodeproj`，在 Xcode 里选自己的 Team 做真机运行或 Archive（签名后的 IPA 走 Xcode Organizer 导出）。
+只需要 Xcode 命令行工具，不依赖 XcodeGen / Homebrew。若想用 Xcode IDE 打开工程：`brew install xcodegen && xcodegen generate && open FoliaPad.xcodeproj`，选自己的 Team 可真机运行或 Archive。
 
 ## 3. 安装到 iPad mini 7（iPadOS 27）
 
